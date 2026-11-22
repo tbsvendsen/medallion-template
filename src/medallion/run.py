@@ -8,6 +8,7 @@ from pathlib import Path
 from medallion.bronze import json_to_parquet
 from medallion.gold import silver_to_gold
 from medallion.pipeline import ENTITIES, PipelineConfig, setup_logging
+from medallion.pre_bronze import ingest_to_raw
 from medallion.silver import bronze_to_silver
 from medallion.synthetic import generate_raw_api_responses
 
@@ -34,8 +35,6 @@ def run_pipeline(
     )
 
     print("\n=== Pre-bronze → Raw ===")
-    from medallion.pre_bronze import ingest_to_raw
-
     ingest_to_raw(source_dir, config.raw_dir, ENTITIES)
 
     print("\n=== Bronze: JSON → Parquet ===")

@@ -19,7 +19,7 @@ logger = logging.getLogger("medallion.pre_bronze")
 MAX_RETRIES = 3
 BASE_DELAY_SECONDS = 0.1
 JITTER_MAX = 0.05
-TIMEOUT_SECONDS = 30.0
+
 
 
 class ApiError(Exception):
@@ -73,7 +73,7 @@ def fetch_with_retry(
         except ApiError as exc:
             last_error = exc
             if attempt < max_retries:
-                delay = base_delay * (2**attempt) + random.uniform(0, JITTER_MAX)
+                delay = base_delay * (2**attempt) + client._rng.uniform(0, JITTER_MAX)
                 logger.warning(
                     "Attempt %d/%d for %s failed: %s. Retrying in %.3fs",
                     attempt + 1,

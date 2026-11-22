@@ -9,7 +9,6 @@ Builds fact and dimension tables from silver data:
 
 from __future__ import annotations
 
-import hashlib
 import logging
 from datetime import date, timedelta
 from pathlib import Path
@@ -43,18 +42,14 @@ def build_dim_date(
     )
 
 
-def _surrogate_key(natural_key: str) -> int:
-    """Deterministic surrogate key from natural key."""
-    return int(hashlib.sha256(natural_key.encode()).hexdigest()[:12], 16)
-
-
 def build_dim_customer(silver_dir: Path) -> pl.DataFrame:
     """Build customer dimension with SCD type 2 columns."""
     customers = pl.read_parquet(silver_dir / "customers.parquet")
 
     return customers.with_columns(
         pl.col("customer_id")
-        .map_elements(_surrogate_key, return_dtype=pl.Int64)
+        .cast(pl.Utf8)
+        .hash()
         .alias("customer_sk"),
         pl.lit(True).alias("is_current"),
         pl.col("created_at").cast(pl.Date).alias("valid_from"),
@@ -79,7 +74,8 @@ def build_dim_product(silver_dir: Path) -> pl.DataFrame:
 
     return products.with_columns(
         pl.col("product_id")
-        .map_elements(_surrogate_key, return_dtype=pl.Int64)
+        .cast(pl.Utf8)
+        .hash()
         .alias("product_sk"),
     ).select(
         "product_sk",
